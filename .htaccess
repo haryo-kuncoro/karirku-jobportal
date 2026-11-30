@@ -1,0 +1,10 @@
+# Hosting bersama: arahkan semua permintaan ke folder public/
+# (Cara terbaik tetap mengarahkan document root ke folder "public".)
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|vendor|writable|tests)(/|$) - [F,L]
+    RewriteRule ^(\.env|composer\.(json|lock)|spark|env\.example|preload\.php)$ - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
