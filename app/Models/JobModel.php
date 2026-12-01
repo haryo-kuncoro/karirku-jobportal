@@ -10,7 +10,7 @@ class JobModel extends BaseModel
     protected $primaryKey = 'id';
 
     protected $allowedFields = [
-        'company_id', 'category_id', 'title', 'location', 'job_type', 'salary_min', 'salary_max',
+        'company_id', 'posted_by_admin', 'category_id', 'title', 'location', 'job_type', 'salary_min', 'salary_max',
         'description', 'requirements', 'deadline', 'status', 'public_token',
     ];
 

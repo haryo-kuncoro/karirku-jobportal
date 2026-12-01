@@ -14,7 +14,7 @@ class Applications extends AdminBase
 
         $b = db_connect()->table('applications a')
             ->select('a.id, a.status, a.created_at, a.decided_at, s.id AS applicant_id, s.avatar AS applicant_avatar, s.name AS applicant_name, s.email AS applicant_email,'
-                . ' j.title AS job_title, c.name AS company_name,'
+                . ' j.title AS job_title, j.posted_by_admin, c.name AS company_name,'
                 . ' (SELECT COUNT(*) FROM application_files f WHERE f.application_id = a.id) AS total_files', false)
             ->join('users s', 's.id = a.user_id')
             ->join('jobs j', 'j.id = a.job_id')

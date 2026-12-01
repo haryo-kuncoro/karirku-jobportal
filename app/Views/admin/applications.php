@@ -23,7 +23,7 @@
     <?php if ($page->items): ?>
         <div class="table-responsive">
             <table class="table table-modern mb-0">
-                <thead><tr><th>Pelamar</th><th>Lowongan</th><th>Perusahaan</th><th>Dikirim</th><th class="text-center">Berkas</th><th>Status</th></tr></thead>
+                <thead><tr><th>Pelamar</th><th>Lowongan</th><th>Perusahaan</th><th>Dikirim</th><th class="text-center">Berkas</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
                 <tbody>
                 <?php foreach ($page->items as $a): ?>
                     <tr>
@@ -33,6 +33,7 @@
                         <td class="text-nowrap"><?= esc(tgl($a->created_at, true)) ?></td>
                         <td class="text-center"><span class="chip"><i class="bi bi-paperclip"></i><?= (int) $a->total_files ?></span></td>
                         <td><?= app_status_badge($a->status) ?></td>
+                        <td class="text-end"><?php if ($a->posted_by_admin): ?><a class="btn btn-soft btn-sm" href="<?= base_url('admin/pelamar/' . (int) $a->id) ?>">Tinjau</a><?php else: ?><span class="text-muted small-xs">Baca saja</span><?php endif; ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

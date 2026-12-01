@@ -2,20 +2,27 @@
 
 namespace App\Controllers\Admin;
 
+use App\Controllers\Concerns\ManagesJobForm;
+use App\Libraries\Audit;
 use App\Libraries\Paginator;
 use App\Libraries\TrashService;
+use App\Models\CategoryModel;
+use App\Models\JobDocumentModel;
 use App\Models\JobModel;
 
-/** Moderasi lowongan oleh admin. */
+/** Moderasi lowongan + lowongan yang diunggah & dikelola langsung oleh admin. */
 class Jobs extends AdminBase
 {
+    use ManagesJobForm;
+
     public function index()
     {
         $q      = $this->clean($this->request->getGet('q'));
         $status = (string) $this->request->getGet('status');
+        $source = (string) $this->request->getGet('sumber');
 
         $b = db_connect()->table('jobs j')
-            ->select('j.id, j.public_token, j.title, j.location, j.job_type, j.status, j.deadline, j.created_at, c.name AS company_name, c.is_verified,'
+            ->select('j.id, j.public_token, j.title, j.location, j.job_type, j.status, j.deadline, j.created_at, j.posted_by_admin, c.name AS company_name, c.is_verified,'
                 . ' (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id AND a.deleted_at IS NULL) AS total_apps', false)
             ->join('companies c', 'c.id = j.company_id')
             ->where('j.deleted_at', null);
@@ -27,12 +34,138 @@ class Jobs extends AdminBase
             $b->where('j.status', $status);
         }
 
+        if ($source === 'admin') {
+            $b->where('j.posted_by_admin IS NOT NULL', null, false);
+        } elseif ($source === 'perusahaan') {
+            $b->where('j.posted_by_admin', null);
+        }
+
         return view('admin/jobs', [
             'title'  => 'Lowongan — ' . jp('siteName'),
             'page'   => Paginator::make($b, 'j.created_at DESC, j.id DESC'),
             'q'      => $q,
             'status' => $status,
+            'source' => $source,
         ]);
+    }
+
+    // ------------------------------------------------------------ lowongan unggahan admin
+    public function create()
+    {
+        return view('company/job_form', $this->formData(null, 'Pasang Lowongan (Admin)', [
+            (object) ['id' => 0, 'label' => 'CV / Daftar Riwayat Hidup', 'is_required' => 1],
+        ]));
+    }
+
+    public function edit($id = 0)
+    {
+        $job = $this->adminJob($this->id($id));
+        if (! $job) {
+            return $this->notFound();
+        }
+
+        return view('company/job_form', $this->formData($job, 'Ubah Lowongan (Admin)', (new JobDocumentModel())->allFor((int) $job->id)));
+    }
+
+    public function store()
+    {
+        $data = $this->collect();
+        $cid  = $this->companyChoice();
+        if ($cid === null) {
+            $this->errors = ($data === null ? $this->errors : []) + ['company_id' => 'Pilih perusahaan yang valid (terverifikasi & aktif).'];
+            $data = null;
+        }
+        if ($data === null) {
+            return $this->backWithErrors();
+        }
+
+        $db = db_connect();
+        $db->transStart();
+        $jobId = (new JobModel())->insert($data + ['company_id' => $cid, 'posted_by_admin' => (int) $this->user->id], true);
+        $this->syncDocs((int) $jobId, (array) $this->request->getPost('docs'));
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return $this->backWithErrors([], 'Lowongan gagal disimpan.');
+        }
+
+        audit('job.create', 'jobs', (int) $jobId, "Admin membuat lowongan \"{$data['title']}\" (status: {$data['status']}).", null, $data + ['company_id' => $cid]);
+
+        return $this->ok('admin/lowongan', 'Lowongan berhasil dibuat. Pelamar dikelola dari menu Lowongan → ikon pelamar.');
+    }
+
+    public function update($id = 0)
+    {
+        $job = $this->adminJob($this->id($id));
+        if (! $job) {
+            return $this->notFound();
+        }
+
+        $data = $this->collect();
+        $cid  = $this->companyChoice();
+        if ($cid === null) {
+            $this->errors = ($data === null ? $this->errors : []) + ['company_id' => 'Pilih perusahaan yang valid (terverifikasi & aktif).'];
+            $data = null;
+        }
+        if ($data === null) {
+            return $this->backWithErrors();
+        }
+        $data['company_id'] = $cid;
+
+        [$old, $new] = Audit::diff($job, $data, array_keys($data));
+
+        $db = db_connect();
+        $db->transStart();
+        (new JobModel())->update($job->id, $data);
+        $this->syncDocs((int) $job->id, (array) $this->request->getPost('docs'));
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return $this->backWithErrors([], 'Lowongan gagal diperbarui.');
+        }
+
+        audit('job.update', 'jobs', (int) $job->id, "Admin memperbarui lowongan \"{$data['title']}\".", $old, $new);
+
+        return $this->ok('admin/lowongan', 'Lowongan berhasil diperbarui.');
+    }
+
+    /** Lowongan unggahan admin (belum di tong sampah). Lowongan milik perusahaan tidak dapat diubah isinya oleh admin. */
+    private function adminJob(int $id): ?object
+    {
+        return db_connect()->table('jobs')->where('id', $id)
+            ->where('posted_by_admin IS NOT NULL', null, false)->where('deleted_at', null)->get()->getRow();
+    }
+
+    /** ID perusahaan terpilih bila valid (aktif, terverifikasi, belum dihapus); selain itu null. */
+    private function companyChoice(): ?int
+    {
+        $cid = $this->id($this->request->getPost('company_id'));
+        if ($cid < 1) {
+            return null;
+        }
+        $ok = db_connect()->table('companies c')->join('users u', 'u.id = c.user_id')
+            ->where('c.id', $cid)->where('c.deleted_at', null)->where('c.is_verified', 1)
+            ->where('u.deleted_at', null)->where('u.is_active', 1)->countAllResults();
+
+        return $ok ? $cid : null;
+    }
+
+    private function formData(?object $job, string $title, array $docs): array
+    {
+        $companies = db_connect()->table('companies c')->select('c.id, c.name')
+            ->join('users u', 'u.id = c.user_id')
+            ->where('c.deleted_at', null)->where('c.is_verified', 1)->where('u.deleted_at', null)->where('u.is_active', 1)
+            ->orderBy('c.name', 'ASC')->get()->getResult();
+
+        return [
+            'title'      => $title . ' — ' . jp('siteName'),
+            'job'        => $job,
+            'docs'       => $docs,
+            'categories' => (new CategoryModel())->options(),
+            'companies'  => $companies,
+            'formAction' => $job ? base_url('admin/lowongan/' . (int) $job->id) : base_url('admin/lowongan'),
+            'cancelUrl'  => base_url('admin/lowongan'),
+        ];
     }
 
     public function status($id = 0)

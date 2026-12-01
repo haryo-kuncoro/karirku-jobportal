@@ -19,7 +19,7 @@ class Jobportal extends BaseConfig
 
     public string $siteName = 'KarirKu';
     public string $tagline  = 'Temukan pekerjaan impian Anda, bangun karier terbaik.';
-    public string $version  = '1.3.1';
+    public string $version  = '1.4.0';
 
     /** Jumlah baris per halaman pada daftar/tabel. */
     public int $perPage = 10;

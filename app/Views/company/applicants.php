@@ -1,10 +1,10 @@
 <?= $this->extend('layouts/panel') ?>
 <?= $this->section('content') ?>
-<?php $base = $job ? 'perusahaan/lowongan/' . (int) $job->id . '/pelamar' : 'perusahaan/pelamar'; ?>
+<?php $pfx = $pfx ?? 'perusahaan'; $base = $job ? $pfx . '/lowongan/' . (int) $job->id . '/pelamar' : $pfx . '/pelamar'; ?>
 
 <?php if ($job): ?>
     <div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <div><a class="small fw-600" href="<?= base_url('perusahaan/lowongan') ?>"><i class="bi bi-arrow-left me-1"></i>Semua lowongan</a>
+        <div><a class="small fw-600" href="<?= base_url($pfx . '/lowongan') ?>"><i class="bi bi-arrow-left me-1"></i>Semua lowongan</a>
             <h2 class="h5 fw-bold mt-1 mb-0"><?= esc($job->title) ?></h2></div>
         <div><?= job_status_badge($job->status, $job->deadline) ?></div>
     </div>
@@ -41,7 +41,7 @@
                         <td class="text-nowrap"><?= esc(tgl($a->created_at, true)) ?></td>
                         <td class="text-center"><span class="chip"><i class="bi bi-paperclip"></i><?= (int) $a->total_files ?></span></td>
                         <td><?= app_status_badge($a->status) ?></td>
-                        <td class="text-end"><a class="btn btn-soft btn-sm" href="<?= base_url('perusahaan/pelamar/' . (int) $a->id) ?>">Tinjau</a></td>
+                        <td class="text-end"><a class="btn btn-soft btn-sm" href="<?= base_url($pfx . '/pelamar/' . (int) $a->id) ?>">Tinjau</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

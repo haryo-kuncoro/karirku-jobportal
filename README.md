@@ -71,3 +71,10 @@ Lakukan backup database sebelum setiap pembaruan.
 - URL publik lowongan kini `/lowongan/{token}` (12 karakter acak, mis. `/lowongan/u2v57pfy7xj2`) dan formulir lamar `/pelamar/lamar/{token}`; ID berurutan tidak lagi tampil. URL lama berformat `/lowongan/1` menghasilkan 404.
 - Migrasi baru `AddJobPublicToken` menambah kolom `jobs.public_token` (unik) dan mengisi token untuk lowongan yang sudah ada. Jalankan lewat menu **Migrasi Database** (superadmin).
 - Halaman panel (admin/perusahaan) tetap memakai ID karena sudah dilindungi login dan pemeriksaan kepemilikan.
+
+## v1.4.0 — Admin memasang lowongan & mengelola lamaran
+- Admin/superadmin dapat memasang lowongan lewat **Lowongan → Pasang lowongan** (pilih perusahaan terverifikasi & aktif sebagai identitas yang tampil; atur berkas persyaratan seperti di panel perusahaan). Lowongan unggahan admin diberi lencana "Diunggah admin" dan bisa difilter (Semua sumber / Diunggah admin / Diunggah perusahaan).
+- Lowongan unggahan admin **dikelola penuh oleh admin**: ubah, buka/tutup, hapus (tong sampah), dan kelola pelamar (menu **Pelamar Admin** atau ikon pelamar di daftar lowongan): tinjau profil + foto + berkas, tandai ditinjau, terima/tolak dengan catatan. Pelamar melihat keputusan di riwayat lamarannya.
+- Perusahaan pemilik identitas **tidak** dapat melihat lowongan, pelamar, berkas, atau foto pelamar dari lowongan unggahan admin (dibatasi di query). Admin tidak dapat mengubah isi lowongan buatan perusahaan; menu Lamaran tetap baca-saja untuk lowongan perusahaan.
+- Semua aksi tercatat di audit log (`job.create`, `job.update`, `application.decide`, akses berkas).
+- Migrasi baru `AddJobPostedByAdmin` (kolom `jobs.posted_by_admin`): jalankan lewat menu **Migrasi Database**.

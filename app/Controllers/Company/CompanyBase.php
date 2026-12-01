@@ -32,7 +32,7 @@ abstract class CompanyBase extends BaseController
     /** Lowongan milik perusahaan ini (belum di tong sampah). */
     protected function ownJob(int $id, bool $trashed = false): ?object
     {
-        $b = db_connect()->table('jobs')->where('id', $id)->where('company_id', $this->company->id);
+        $b = db_connect()->table('jobs')->where('id', $id)->where('company_id', $this->company->id)->where('posted_by_admin', null);
         $trashed ? $b->where('deleted_at IS NOT NULL', null, false) : $b->where('deleted_at', null);
 
         return $b->get()->getRow();

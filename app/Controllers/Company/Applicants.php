@@ -35,6 +35,7 @@ class Applicants extends CompanyBase
             ->join('jobs j', 'j.id = a.job_id')
             ->join('users u', 'u.id = a.user_id')
             ->where('j.company_id', $this->company->id)
+            ->where('j.posted_by_admin', null)
             ->where('j.deleted_at', null)
             ->where('a.deleted_at', null);
 
@@ -119,6 +120,7 @@ class Applicants extends CompanyBase
             ->join('seeker_profiles p', 'p.user_id = a.user_id', 'left')
             ->where('a.id', $id)
             ->where('j.company_id', $this->company->id)
+            ->where('j.posted_by_admin', null)
             ->where('j.deleted_at', null)
             ->where('a.deleted_at', null)
             ->get()->getRow();

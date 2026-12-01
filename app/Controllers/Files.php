@@ -36,7 +36,7 @@ class Files extends BaseController
                 $q->where('a.user_id', $this->user->id)->where('a.deleted_at', null);
                 break;
             case 'company':
-                $q->where('c.user_id', $this->user->id)->where('a.deleted_at', null)->where('j.deleted_at', null);
+                $q->where('c.user_id', $this->user->id)->where('j.posted_by_admin', null)->where('a.deleted_at', null)->where('j.deleted_at', null);
                 break;
             default:
                 return $this->notFound();
@@ -101,7 +101,7 @@ class Files extends BaseController
             $allowed = $db->table('applications a')
                 ->join('jobs j', 'j.id = a.job_id')
                 ->join('companies c', 'c.id = j.company_id')
-                ->where('a.user_id', $id)->where('c.user_id', $this->user->id)
+                ->where('a.user_id', $id)->where('c.user_id', $this->user->id)->where('j.posted_by_admin', null)
                 ->where('a.deleted_at', null)->where('j.deleted_at', null)
                 ->countAllResults() > 0;
         }

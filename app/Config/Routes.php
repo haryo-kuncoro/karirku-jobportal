@@ -98,8 +98,18 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
     $routes->post('perusahaan/(:num)/verifikasi', 'Companies::verify/$1');
 
     $routes->get('lowongan', 'Jobs::index');
+    $routes->get('lowongan/baru', 'Jobs::create');
+    $routes->post('lowongan', 'Jobs::store');
+    $routes->get('lowongan/(:num)/ubah', 'Jobs::edit/$1');
+    $routes->post('lowongan/(:num)', 'Jobs::update/$1');
     $routes->post('lowongan/(:num)/status', 'Jobs::status/$1');
     $routes->post('lowongan/(:num)/hapus', 'Jobs::delete/$1');
+
+    // Pelamar pada lowongan yang diunggah admin
+    $routes->get('pelamar', 'Applicants::index');
+    $routes->get('lowongan/(:num)/pelamar', 'Applicants::byJob/$1');
+    $routes->get('pelamar/(:num)', 'Applicants::show/$1');
+    $routes->post('pelamar/(:num)/keputusan', 'Applicants::decide/$1');
 
     $routes->get('lamaran', 'Applications::index');
 

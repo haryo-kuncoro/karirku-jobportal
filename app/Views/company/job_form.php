@@ -2,7 +2,8 @@
 <?= $this->section('content') ?>
 <?php
 $isEdit = $job !== null;
-$action = $isEdit ? base_url('perusahaan/lowongan/' . (int) $job->id) : base_url('perusahaan/lowongan');
+$action = $formAction ?? ($isEdit ? base_url('perusahaan/lowongan/' . (int) $job->id) : base_url('perusahaan/lowongan'));
+$cancel = $cancelUrl ?? base_url('perusahaan/lowongan');
 $v      = static fn (string $k, $default = '') => old($k, $isEdit ? ($job->{$k} ?? $default) : $default);
 
 // Baris berkas persyaratan: dari input lama (bila validasi gagal) atau dari database / bawaan.
@@ -26,6 +27,19 @@ if (is_array($oldDocs)) {
             <div class="card mb-3"><div class="card-body p-4">
                 <h2 class="h5 fw-bold mb-4"><?= $isEdit ? 'Ubah lowongan' : 'Informasi lowongan' ?></h2>
                 <div class="row g-3">
+                    <?php if (isset($companies)): ?>
+                    <div class="col-12">
+                        <label class="form-label" for="company_id">Perusahaan</label>
+                        <select id="company_id" name="company_id" class="form-select<?= is_invalid('company_id') ?>" required>
+                            <option value="">— Pilih perusahaan —</option>
+                            <?php foreach ($companies as $co): ?>
+                                <option value="<?= (int) $co->id ?>" <?= (int) $v('company_id') === (int) $co->id ? 'selected' : '' ?>><?= esc($co->name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?= field_error('company_id') ?>
+                        <div class="form-text">Nama &amp; logo perusahaan ini tampil di lowongan. Pelamar dikelola oleh admin, bukan oleh perusahaan.</div>
+                    </div>
+                    <?php endif; ?>
                     <div class="col-12">
                         <label class="form-label" for="title">Judul lowongan</label>
                         <input type="text" id="title" name="title" class="form-control<?= is_invalid('title') ?>" maxlength="160" value="<?= esc($v('title'), 'attr') ?>" placeholder="Contoh: Staf Administrasi Gudang" required>
@@ -130,7 +144,7 @@ if (is_array($oldDocs)) {
                 <?= field_error('status') ?>
                 <div class="d-grid gap-2 mt-4">
                     <button class="btn btn-accent" type="submit"><i class="bi bi-check2 me-1"></i><?= $isEdit ? 'Simpan perubahan' : 'Simpan lowongan' ?></button>
-                    <a class="btn btn-soft" href="<?= base_url('perusahaan/lowongan') ?>">Batal</a>
+                    <a class="btn btn-soft" href="<?= $cancel ?>">Batal</a>
                 </div>
             </div></div>
         </div>

@@ -266,6 +266,7 @@ if (! function_exists('panel_menu')) {
                     ['Perusahaan', 'bi-building', 'admin/perusahaan'],
                     ['Lowongan', 'bi-briefcase', 'admin/lowongan'],
                     ['Lamaran', 'bi-file-earmark-person', 'admin/lamaran'],
+                    ['Pelamar Admin', 'bi-person-check', 'admin/pelamar'],
                     ['Kategori', 'bi-tags', 'admin/kategori'],
                     ['Tong Sampah', 'bi-trash3', 'admin/sampah'],
                     ['Audit Log', 'bi-journal-text', 'admin/audit-log'],

@@ -1,10 +1,22 @@
 <?= $this->extend('layouts/panel') ?>
 <?= $this->section('content') ?>
 
+<?php $source = $source ?? ''; ?>
+<div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+    <a class="btn btn-accent" href="<?= base_url('admin/lowongan/baru') ?>"><i class="bi bi-plus-lg me-1"></i>Pasang lowongan</a>
+</div>
+
 <div class="card">
     <div class="card-body">
         <form class="row g-2" method="get" action="<?= base_url('admin/lowongan') ?>">
-            <div class="col-md-6"><input type="search" class="form-control" name="q" value="<?= esc($q, 'attr') ?>" maxlength="100" placeholder="Cari judul, perusahaan, lokasi…" aria-label="Cari"></div>
+            <div class="col-md-4"><input type="search" class="form-control" name="q" value="<?= esc($q, 'attr') ?>" maxlength="100" placeholder="Cari judul, perusahaan, lokasi…" aria-label="Cari"></div>
+            <div class="col-md-2">
+                <select class="form-select" name="sumber" data-autosubmit aria-label="Filter sumber">
+                    <option value="">Semua sumber</option>
+                    <option value="admin" <?= $source === 'admin' ? 'selected' : '' ?>>Diunggah admin</option>
+                    <option value="perusahaan" <?= $source === 'perusahaan' ? 'selected' : '' ?>>Diunggah perusahaan</option>
+                </select>
+            </div>
             <div class="col-md-3">
                 <select class="form-select" name="status" data-autosubmit aria-label="Filter status">
                     <option value="">Semua status</option>
@@ -13,7 +25,7 @@
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-search me-1"></i>Cari</button>
-                <?php if ($q !== '' || $status !== ''): ?><a class="btn btn-soft btn-icon" href="<?= base_url('admin/lowongan') ?>" aria-label="Reset"><i class="bi bi-x-lg"></i></a><?php endif; ?>
+                <?php if ($q !== '' || $status !== '' || $source !== ''): ?><a class="btn btn-soft btn-icon" href="<?= base_url('admin/lowongan') ?>" aria-label="Reset"><i class="bi bi-x-lg"></i></a><?php endif; ?>
             </div>
         </form>
     </div>
@@ -27,13 +39,17 @@
                     <tr>
                         <td>
                             <div class="fw-600"><?= $j->status === 'open' && (int) $j->is_verified ? '<a href="' . esc(base_url('lowongan/' . $j->public_token), 'attr') . '" target="_blank" rel="noopener">' . esc($j->title) . '</a>' : esc($j->title) ?></div>
-                            <div class="text-muted small-xs"><i class="bi bi-geo-alt"></i> <?= esc($j->location) ?> · <?= esc(job_type_label($j->job_type)) ?></div>
+                            <div class="text-muted small-xs"><?= $j->posted_by_admin ? badge('Diunggah admin', 'primary') . ' ' : '' ?><i class="bi bi-geo-alt"></i> <?= esc($j->location) ?> · <?= esc(job_type_label($j->job_type)) ?></div>
                         </td>
                         <td><?= esc($j->company_name) ?> <?= (int) $j->is_verified ? '' : badge('Belum verifikasi', 'warning') ?></td>
                         <td><?= job_status_badge($j->status, $j->deadline) ?></td>
                         <td class="text-nowrap"><?= esc(tgl($j->deadline)) ?></td>
-                        <td class="text-center"><?= (int) $j->total_apps ?></td>
+                        <td class="text-center"><?= $j->posted_by_admin ? '<a class="fw-600" href="' . esc(base_url('admin/lowongan/' . (int) $j->id . '/pelamar'), 'attr') . '">' . (int) $j->total_apps . '</a>' : (int) $j->total_apps ?></td>
                         <td class="text-end text-nowrap">
+                            <?php if ($j->posted_by_admin): ?>
+                                <a class="btn btn-soft btn-icon" href="<?= base_url('admin/lowongan/' . (int) $j->id . '/pelamar') ?>" title="Kelola pelamar" aria-label="Kelola pelamar"><i class="bi bi-people"></i></a>
+                                <a class="btn btn-soft btn-icon" href="<?= base_url('admin/lowongan/' . (int) $j->id . '/ubah') ?>" title="Ubah" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
+                            <?php endif; ?>
                             <form class="d-inline" method="post" action="<?= base_url('admin/lowongan/' . (int) $j->id . '/status') ?>"
                                   data-confirm="<?= $j->status === 'open' ? 'Lowongan ditutup dan tidak tampil di situs publik.' : 'Lowongan dibuka dan tampil di situs publik.' ?>"
                                   data-confirm-title="<?= $j->status === 'open' ? 'Tutup lowongan?' : 'Buka lowongan?' ?>" data-confirm-btn="Ya, lanjutkan">

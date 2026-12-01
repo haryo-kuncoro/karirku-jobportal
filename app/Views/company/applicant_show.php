@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/panel') ?>
 <?= $this->section('content') ?>
 
-<div class="mb-3"><a class="small fw-600" href="<?= base_url('perusahaan/lowongan/' . (int) $app->job_id . '/pelamar') ?>"><i class="bi bi-arrow-left me-1"></i>Kembali ke daftar pelamar</a></div>
+<div class="mb-3"><a class="small fw-600" href="<?= base_url(($pfx ?? 'perusahaan') . '/lowongan/' . (int) $app->job_id . '/pelamar') ?>"><i class="bi bi-arrow-left me-1"></i>Kembali ke daftar pelamar</a></div>
 
 <div class="row g-3">
     <div class="col-lg-8">
@@ -41,7 +41,7 @@
                 <div class="diff-box mb-3"><div class="fw-600 small mb-1">Catatan terkirim</div><?= multiline($app->company_note) ?></div>
             <?php endif; ?>
 
-            <form method="post" action="<?= base_url('perusahaan/pelamar/' . (int) $app->id . '/keputusan') ?>">
+            <form method="post" action="<?= base_url(($pfx ?? 'perusahaan') . '/pelamar/' . (int) $app->id . '/keputusan') ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="note" value="">
                 <div class="d-grid gap-2">
