@@ -78,3 +78,17 @@ Lakukan backup database sebelum setiap pembaruan.
 - Perusahaan pemilik identitas **tidak** dapat melihat lowongan, pelamar, berkas, atau foto pelamar dari lowongan unggahan admin (dibatasi di query). Admin tidak dapat mengubah isi lowongan buatan perusahaan; menu Lamaran tetap baca-saja untuk lowongan perusahaan.
 - Semua aksi tercatat di audit log (`job.create`, `job.update`, `application.decide`, akses berkas).
 - Migrasi baru `AddJobPostedByAdmin` (kolom `jobs.posted_by_admin`): jalankan lewat menu **Migrasi Database**.
+
+## v1.5.0 — Sematkan lowongan
+- Admin/superadmin dapat **menyematkan** lowongan (ikon pin di **Lowongan**); lowongan tersemat tampil paling atas di beranda dan daftar `/lowongan` (termasuk saat dicari/difilter), dengan lencana "Disematkan" dan bingkai oranye. Maksimal 5 sekaligus (`Jobportal::$maxPinned`); lepas sematan lewat ikon yang sama.
+- Perusahaan tidak dapat menyematkan lowongannya sendiri. Aksi tercatat di audit log (`job.pin`, `job.unpin`).
+- Migrasi baru `AddJobPinned` (kolom `jobs.pinned_at`): jalankan lewat menu **Migrasi Database**.
+
+## v1.5.1 — Data contoh lowongan (di dalam migrasi)
+- Migrasi `SeedSampleJobs` membuat **5 perusahaan contoh + 20 lowongan** (berbagai kategori, kota, tipe kerja, gaji; 2 di antaranya tersemat) beserta berkas persyaratan, sehingga beranda/daftar lowongan langsung terisi setelah instalasi atau **Migrasi Database**.
+- Akun perusahaan contoh (`*@contoh.karirku.invalid`) berpassword acak yang tidak diketahui siapa pun, jadi tidak bisa login; lowongannya dimoderasi admin (tutup/hapus/sematkan).
+- Idempoten. Untuk menghapus: rollback migrasi ini, atau pindahkan ke Tong Sampah lewat panel admin.
+- **Produksi:** hapus berkas `app/Database/Migrations/2026-12-04-100012_SeedSampleJobs.php` sebelum menjalankan migrasi bila tidak ingin data contoh.
+
+## v1.5.2 — Sidebar dikelompokkan
+- Menu sidebar (dan menu seluler) kini memiliki grup berjudul: **Rekrutmen**, **Pengguna**, **Sistem**, **Akun** (admin/superadmin); **Rekrutmen**, **Akun** (perusahaan); **Lowongan**, **Akun** (pelamar). Dashboard berdiri sendiri di atas. Struktur ada di `panel_menu()` (`app/Helpers/app_helper.php`).

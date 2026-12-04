@@ -13,7 +13,7 @@ $heading = strstr((string) ($title ?? ''), ' — ', true) ?: ($title ?? '');
     <aside class="sidebar" aria-label="Menu samping">
         <div class="mb-3 px-1"><?= $this->include('partials/brand') ?></div>
         <div class="sidebar-label"><?= esc(role_label($user->role)) ?></div>
-        <?= view('partials/nav_menu', ['user' => $user]) ?>
+        <?= view('partials/nav_menu', ['user' => $user, 'navScope' => 'side']) ?>
     </aside>
 
     <div class="offcanvas offcanvas-start offcanvas-nav" tabindex="-1" id="navCanvas" aria-labelledby="navCanvasLabel">
@@ -23,7 +23,7 @@ $heading = strstr((string) ($title ?? ''), ' — ', true) ?: ($title ?? '');
         </div>
         <div class="offcanvas-body pt-0">
             <div class="sidebar-label"><?= esc(role_label($user->role)) ?></div>
-            <?= view('partials/nav_menu', ['user' => $user]) ?>
+            <?= view('partials/nav_menu', ['user' => $user, 'navScope' => 'off']) ?>
         </div>
     </div>
 

@@ -39,7 +39,7 @@
                     <tr>
                         <td>
                             <div class="fw-600"><?= $j->status === 'open' && (int) $j->is_verified ? '<a href="' . esc(base_url('lowongan/' . $j->public_token), 'attr') . '" target="_blank" rel="noopener">' . esc($j->title) . '</a>' : esc($j->title) ?></div>
-                            <div class="text-muted small-xs"><?= $j->posted_by_admin ? badge('Diunggah admin', 'primary') . ' ' : '' ?><i class="bi bi-geo-alt"></i> <?= esc($j->location) ?> · <?= esc(job_type_label($j->job_type)) ?></div>
+                            <div class="text-muted small-xs"><?= $j->pinned_at ? badge('Disematkan', 'warning', 'bi-pin-angle-fill') . ' ' : '' ?><?= $j->posted_by_admin ? badge('Diunggah admin', 'primary') . ' ' : '' ?><i class="bi bi-geo-alt"></i> <?= esc($j->location) ?> · <?= esc(job_type_label($j->job_type)) ?></div>
                         </td>
                         <td><?= esc($j->company_name) ?> <?= (int) $j->is_verified ? '' : badge('Belum verifikasi', 'warning') ?></td>
                         <td><?= job_status_badge($j->status, $j->deadline) ?></td>
@@ -50,6 +50,10 @@
                                 <a class="btn btn-soft btn-icon" href="<?= base_url('admin/lowongan/' . (int) $j->id . '/pelamar') ?>" title="Kelola pelamar" aria-label="Kelola pelamar"><i class="bi bi-people"></i></a>
                                 <a class="btn btn-soft btn-icon" href="<?= base_url('admin/lowongan/' . (int) $j->id . '/ubah') ?>" title="Ubah" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
                             <?php endif; ?>
+                            <form class="d-inline" method="post" action="<?= base_url('admin/lowongan/' . (int) $j->id . '/sematkan') ?>">
+                                <?= csrf_field() ?>
+                                <button class="btn btn-soft btn-icon<?= $j->pinned_at ? ' text-warning' : '' ?>" type="submit" title="<?= $j->pinned_at ? 'Lepas sematan' : 'Sematkan' ?>" aria-label="<?= $j->pinned_at ? 'Lepas sematan' : 'Sematkan' ?>"><i class="bi <?= $j->pinned_at ? 'bi-pin-angle-fill' : 'bi-pin-angle' ?>"></i></button>
+                            </form>
                             <form class="d-inline" method="post" action="<?= base_url('admin/lowongan/' . (int) $j->id . '/status') ?>"
                                   data-confirm="<?= $j->status === 'open' ? 'Lowongan ditutup dan tidak tampil di situs publik.' : 'Lowongan dibuka dan tampil di situs publik.' ?>"
                                   data-confirm-title="<?= $j->status === 'open' ? 'Tutup lowongan?' : 'Buka lowongan?' ?>" data-confirm-btn="Ya, lanjutkan">

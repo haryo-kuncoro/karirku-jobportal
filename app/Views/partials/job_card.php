@@ -1,5 +1,6 @@
+<?php $isPinned = ! empty($job->pinned_at); ?>
 <?php $isApplied = in_array((int) $job->id, $applied ?? [], true); ?>
-<a class="job-card" href="<?= base_url('lowongan/' . $job->public_token) ?>">
+<a class="job-card<?= $isPinned ? ' job-card-pinned' : '' ?>" href="<?= base_url('lowongan/' . $job->public_token) ?>">
     <div class="d-flex gap-3">
         <?= company_logo((int) $job->company_id, $job->company_logo, $job->company_name) ?>
         <div class="min-w-0 flex-grow-1">
@@ -8,7 +9,10 @@
                     <h3 class="job-title text-truncate"><?= esc($job->title) ?></h3>
                     <div class="text-muted small text-truncate"><?= esc($job->company_name) ?></div>
                 </div>
+                <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                <?php if ($isPinned): ?><?= badge('Disematkan', 'warning', 'bi-pin-angle-fill') ?><?php endif; ?>
                 <?php if ($isApplied): ?><?= badge('Sudah melamar', 'success', 'bi-check2-circle') ?><?php endif; ?>
+                </div>
             </div>
             <div class="d-flex flex-wrap gap-2 mt-2">
                 <span class="chip"><i class="bi bi-geo-alt"></i><?= esc($job->location) ?></span>

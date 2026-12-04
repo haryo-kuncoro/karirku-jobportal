@@ -19,10 +19,13 @@ class Jobportal extends BaseConfig
 
     public string $siteName = 'KarirKu';
     public string $tagline  = 'Temukan pekerjaan impian Anda, bangun karier terbaik.';
-    public string $version  = '1.4.0';
+    public string $version  = '1.5.2';
 
     /** Jumlah baris per halaman pada daftar/tabel. */
     public int $perPage = 10;
+
+    /** Jumlah maksimum lowongan yang boleh disematkan sekaligus. */
+    public int $maxPinned = 5;
 
     /** Batas ukuran berkas lamaran (KB) dan tipe yang diizinkan (MIME => ekstensi). */
     public int $maxUploadKb = 2048;

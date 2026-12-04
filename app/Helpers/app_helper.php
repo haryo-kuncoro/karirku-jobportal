@@ -238,47 +238,68 @@ if (! function_exists('nav_active')) {
 
 if (! function_exists('panel_menu')) {
     /** Menu sidebar per peran. Setiap item: [label, ikon, path, exact?] */
+    /**
+     * Menu panel per peran, dikelompokkan: [['group' => judul|null, 'items' => [[label, ikon, path, exact?, extraPrefix?], ...]], ...]
+     */
     function panel_menu(?string $role): array
     {
+        $akun = ['Akun & Password', 'bi-shield-lock', 'akun'];
+
         switch ($role) {
             case 'job_seeker':
                 return [
-                    ['Dashboard', 'bi-speedometer2', 'pelamar', true],
-                    ['Cari Lowongan', 'bi-search', 'lowongan', true, ['pelamar/lamar']],
-                    ['Riwayat Lamaran', 'bi-clock-history', 'pelamar/lamaran'],
-                    ['Profil Saya', 'bi-person-vcard', 'pelamar/profil'],
-                    ['Akun & Password', 'bi-shield-lock', 'akun'],
+                    ['group' => null, 'items' => [['Dashboard', 'bi-speedometer2', 'pelamar', true]]],
+                    ['group' => 'Lowongan', 'items' => [
+                        ['Cari Lowongan', 'bi-search', 'lowongan', true, ['pelamar/lamar']],
+                        ['Riwayat Lamaran', 'bi-clock-history', 'pelamar/lamaran'],
+                    ]],
+                    ['group' => 'Akun', 'items' => [
+                        ['Profil Saya', 'bi-person-vcard', 'pelamar/profil'],
+                        $akun,
+                    ]],
                 ];
             case 'company':
                 return [
-                    ['Dashboard', 'bi-speedometer2', 'perusahaan', true],
-                    ['Lowongan Saya', 'bi-briefcase', 'perusahaan/lowongan'],
-                    ['Semua Pelamar', 'bi-people', 'perusahaan/pelamar'],
-                    ['Tong Sampah', 'bi-trash3', 'perusahaan/sampah'],
-                    ['Profil Perusahaan', 'bi-building', 'perusahaan/profil'],
-                    ['Akun & Password', 'bi-shield-lock', 'akun'],
+                    ['group' => null, 'items' => [['Dashboard', 'bi-speedometer2', 'perusahaan', true]]],
+                    ['group' => 'Rekrutmen', 'items' => [
+                        ['Lowongan Saya', 'bi-briefcase', 'perusahaan/lowongan'],
+                        ['Semua Pelamar', 'bi-people', 'perusahaan/pelamar'],
+                        ['Tong Sampah', 'bi-trash3', 'perusahaan/sampah'],
+                    ]],
+                    ['group' => 'Akun', 'items' => [
+                        ['Profil Perusahaan', 'bi-building', 'perusahaan/profil'],
+                        $akun,
+                    ]],
                 ];
             case 'admin':
             case 'superadmin':
-                $menu = [
-                    ['Dashboard', 'bi-speedometer2', 'admin', true],
-                    ['Pengguna', 'bi-people', 'admin/pengguna'],
-                    ['Perusahaan', 'bi-building', 'admin/perusahaan'],
-                    ['Lowongan', 'bi-briefcase', 'admin/lowongan'],
-                    ['Lamaran', 'bi-file-earmark-person', 'admin/lamaran'],
-                    ['Pelamar Admin', 'bi-person-check', 'admin/pelamar'],
-                    ['Kategori', 'bi-tags', 'admin/kategori'],
-                    ['Tong Sampah', 'bi-trash3', 'admin/sampah'],
+                $system = [
                     ['Audit Log', 'bi-journal-text', 'admin/audit-log'],
+                    ['Tong Sampah', 'bi-trash3', 'admin/sampah'],
                 ];
                 if ($role === 'superadmin') {
-                    $menu[] = ['Pengaturan', 'bi-gear', 'admin/pengaturan'];
-                    $menu[] = ['Backup Database', 'bi-database-down', 'admin/backup'];
-                    $menu[] = ['Migrasi Database', 'bi-database-gear', 'admin/migrasi'];
+                    $system[] = ['Pengaturan', 'bi-gear', 'admin/pengaturan'];
+                    $system[] = ['Backup Database', 'bi-database-down', 'admin/backup'];
+                    $system[] = ['Migrasi Database', 'bi-database-gear', 'admin/migrasi'];
                 }
-                $menu[] = ['Akun & Password', 'bi-shield-lock', 'akun'];
-                return $menu;
+
+                return [
+                    ['group' => null, 'items' => [['Dashboard', 'bi-speedometer2', 'admin', true]]],
+                    ['group' => 'Rekrutmen', 'items' => [
+                        ['Lowongan', 'bi-briefcase', 'admin/lowongan'],
+                        ['Lamaran', 'bi-file-earmark-person', 'admin/lamaran'],
+                        ['Pelamar Admin', 'bi-person-check', 'admin/pelamar'],
+                        ['Kategori', 'bi-tags', 'admin/kategori'],
+                    ]],
+                    ['group' => 'Pengguna', 'items' => [
+                        ['Pengguna', 'bi-people', 'admin/pengguna'],
+                        ['Perusahaan', 'bi-building', 'admin/perusahaan'],
+                    ]],
+                    ['group' => 'Sistem', 'items' => $system],
+                    ['group' => 'Akun', 'items' => [$akun]],
+                ];
         }
+
         return [];
     }
 }

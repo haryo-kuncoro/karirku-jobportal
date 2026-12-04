@@ -10,7 +10,7 @@ class JobModel extends BaseModel
     protected $primaryKey = 'id';
 
     protected $allowedFields = [
-        'company_id', 'posted_by_admin', 'category_id', 'title', 'location', 'job_type', 'salary_min', 'salary_max',
+        'company_id', 'posted_by_admin', 'pinned_at', 'category_id', 'title', 'location', 'job_type', 'salary_min', 'salary_max',
         'description', 'requirements', 'deadline', 'status', 'public_token',
     ];
 
@@ -63,7 +63,7 @@ class JobModel extends BaseModel
     public function publicBuilder(): BaseBuilder
     {
         return $this->publicBase()->select(
-            'j.id, j.public_token, j.title, j.location, j.job_type, j.salary_min, j.salary_max, j.deadline, j.created_at, j.description,'
+            'j.id, j.public_token, j.title, j.location, j.job_type, j.salary_min, j.salary_max, j.deadline, j.created_at, j.pinned_at, j.description,'
             . ' c.id AS company_id, c.name AS company_name, c.logo AS company_logo, c.industry AS company_industry,'
             . ' cat.name AS category_name',
             false

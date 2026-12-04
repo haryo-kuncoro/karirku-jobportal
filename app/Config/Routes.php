@@ -103,6 +103,7 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
     $routes->get('lowongan/(:num)/ubah', 'Jobs::edit/$1');
     $routes->post('lowongan/(:num)', 'Jobs::update/$1');
     $routes->post('lowongan/(:num)/status', 'Jobs::status/$1');
+    $routes->post('lowongan/(:num)/sematkan', 'Jobs::pin/$1');
     $routes->post('lowongan/(:num)/hapus', 'Jobs::delete/$1');
 
     // Pelamar pada lowongan yang diunggah admin

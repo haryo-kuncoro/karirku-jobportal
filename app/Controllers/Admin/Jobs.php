@@ -22,7 +22,7 @@ class Jobs extends AdminBase
         $source = (string) $this->request->getGet('sumber');
 
         $b = db_connect()->table('jobs j')
-            ->select('j.id, j.public_token, j.title, j.location, j.job_type, j.status, j.deadline, j.created_at, j.posted_by_admin, c.name AS company_name, c.is_verified,'
+            ->select('j.id, j.public_token, j.title, j.location, j.job_type, j.status, j.deadline, j.created_at, j.posted_by_admin, j.pinned_at, c.name AS company_name, c.is_verified,'
                 . ' (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id AND a.deleted_at IS NULL) AS total_apps', false)
             ->join('companies c', 'c.id = j.company_id')
             ->where('j.deleted_at', null);
@@ -180,6 +180,33 @@ class Jobs extends AdminBase
         audit('job.status', 'jobs', (int) $job->id, "Admin mengubah status lowongan \"{$job->title}\".", ['status' => $job->status], ['status' => $status]);
 
         return $this->ok('admin/lowongan', 'Status lowongan diperbarui.');
+    }
+
+    /** Sematkan / lepas sematan: lowongan tersemat tampil paling atas di halaman publik. */
+    public function pin($id = 0)
+    {
+        $job = (new JobModel())->find($this->id($id));
+        if (! $job) {
+            return $this->notFound();
+        }
+
+        $model = new JobModel();
+        if ($job->pinned_at) {
+            $model->update($job->id, ['pinned_at' => null]);
+            audit('job.unpin', 'jobs', (int) $job->id, "Admin melepas sematan lowongan \"{$job->title}\".");
+
+            return $this->ok('admin/lowongan', 'Sematan lowongan dilepas.');
+        }
+
+        $max = (int) config('Jobportal')->maxPinned;
+        if ((int) $model->where('pinned_at IS NOT NULL', null, false)->countAllResults() >= $max) {
+            return $this->fail('admin/lowongan', "Maksimal {$max} lowongan dapat disematkan. Lepas sematan lowongan lain terlebih dahulu.");
+        }
+
+        $model->update($job->id, ['pinned_at' => date('Y-m-d H:i:s')]);
+        audit('job.pin', 'jobs', (int) $job->id, "Admin menyematkan lowongan \"{$job->title}\".");
+
+        return $this->ok('admin/lowongan', 'Lowongan disematkan di bagian atas halaman publik.');
     }
 
     public function delete($id = 0)

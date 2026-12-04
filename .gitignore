@@ -57,6 +57,12 @@ Vagrantfile
 /writable/session/*
 !/writable/session/index.html
 
+/public/writable/session/*
+!/public/writable/session/index.html
+
+/writable/backups/*
+!/writable/backups/index.html
+
 /writable/uploads/*
 !/writable/uploads/index.html
 

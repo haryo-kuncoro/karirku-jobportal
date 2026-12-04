@@ -24,7 +24,7 @@ class Home extends BaseController
         $this->ensureInstalled();
         $jobs = new JobModel();
 
-        $latest = $jobs->publicBuilder()->orderBy('j.created_at', 'DESC')->limit(8)->get()->getResult();
+        $latest = $jobs->publicBuilder()->orderBy('(j.pinned_at IS NULL)', 'ASC', false)->orderBy('j.pinned_at', 'DESC')->orderBy('j.created_at', 'DESC')->limit(8)->get()->getResult();
 
         $categories = $jobs->publicBase()
             ->select('cat.id, cat.name, COUNT(j.id) AS total', false)
@@ -72,7 +72,7 @@ class Home extends BaseController
             $b->where('j.job_type', $type);
         }
 
-        $page = Paginator::make($b, 'j.created_at DESC, j.id DESC');
+        $page = Paginator::make($b, '(j.pinned_at IS NULL) ASC, j.pinned_at DESC, j.created_at DESC, j.id DESC');
 
         return view('public/jobs', [
             'title'      => 'Cari Lowongan — ' . jp('siteName'),
